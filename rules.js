@@ -1,14 +1,14 @@
 // The rules, with nothing to do with the screen. The game moves one square at a time, and the same seed and the same turns always give the same game.
 export const W = 13, H = 13, DOOR = 6; // the den's door is above the top row, in the middle
 export const WAYS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up, right, down, left
-export const SNOWBALL = 12; // the cubs build a snowman after every trip home, but 12 at once have a snowball fight and knock one down
-export const WARN = 9; // how many steps you get to dodge the crow
+export const SNOWBALL = 8; // the cubs build a snowman after every trip home but the first, but 8 at once have a snowball fight and knock one down
+export const WARN = 13; // how many steps you get to dodge the crow
 const FEATHER = 50, STAYS = 34;
 
 /** What a line of cubs is worth at home: 10, 30, 60, 100, 150... */
 export const worth = (n) => 5 * n * (n + 1);
 /** Milliseconds between steps. It quickens as you find more cubs. */
-export const pace = (found) => Math.max(92, 190 - found * 1.5);
+export const pace = (found) => Math.max(98, 245 - found * 1.3);
 
 export function makeGame(seed) {
   let s = seed >>> 0; const rnd = () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; }, roll = (n) => Math.floor(rnd() * n);
@@ -43,20 +43,21 @@ export function makeGame(seed) {
   function homeTime(news) {
     const n = g.line.length, points = worth(n); g.score += points; g.home += n; g.best = Math.max(g.best, n); const line = g.line.map((c) => c.id); g.line = []; let built = null, broken = null;
     g.fox = { x: DOOR, y: -1 }; g.way = 2; if (n) g.trips++;
-    if (n >= SNOWBALL && g.men.length) broken = g.men.splice(roll(g.men.length), 1)[0]; else if (n) { built = find((x, y) => roomy(x, y)); if (built) g.men.push(built); }
+    if (n >= SNOWBALL && g.men.length) broken = g.men.splice(roll(g.men.length), 1)[0]; else if (n && g.trips > 1) { built = find((x, y) => roomy(x, y)); if (built) g.men.push(built); }
     if (g.crow) g.crow = null; g.rest = Math.max(g.rest, 14); news.push({ what: 'home', n, points, line, built, broken });
   }
 
-  /** The Crow King picks a row or a column that runs through the line, waits a moment, then swoops along it */
+  /** The Crow King picks a row or a column with a cub in it, waits a moment, then swoops along it. It's always one that the whole line can get clear of in time, with a few steps to spare. */
   function swoop(news) {
     if (!g.crow) {
-      if (g.rest > 0) { g.rest--; return; } if (g.line.length < 4 || g.found < 8) return;
-      const c = g.line[1 + roll(g.line.length - 1)], row = rnd() < 0.5; g.crow = { row, lane: row ? c.y : c.x, back: rnd() < 0.5, left: WARN }; news.push({ what: 'shadow', ...g.crow }); return;
+      if (g.rest > 0) { g.rest--; return; } if (g.line.length < 4 || g.trips < 2 || g.found < 12) return;
+      const all = [g.fox, ...g.line], n = g.line.length, lanes = []; for (const row of [true, false]) for (const lane of new Set(g.line.map((c) => (row ? c.y : c.x)))) { const first = all.findIndex((c) => (row ? c.y : c.x) === lane); if (first > 0 && n - first < WARN - 5) lanes.push({ row, lane }); }
+      if (!lanes.length) return; g.crow = { ...lanes[roll(lanes.length)], back: rnd() < 0.5, left: WARN }; news.push({ what: 'shadow', ...g.crow }); return;
     }
-    if (--g.crow.left) return; const { row, lane } = g.crow, hit = g.line.findIndex((c) => (row ? c.y : c.x) === lane); g.rest = Math.max(16, 40 - g.found * 0.4) + roll(12); const flight = { ...g.crow }; g.crow = null;
+    if (--g.crow.left) return; const { row, lane } = g.crow, hit = g.line.findIndex((c) => (row ? c.y : c.x) === lane); g.rest = Math.max(20, 48 - g.found * 0.3) + roll(14); const flight = { ...g.crow }; g.crow = null;
     if (hit < 0) { const f = find((x, y) => (row ? y : x) === lane && !porch(x, y)); if (f) g.feather = { ...f, left: STAYS }; news.push({ what: 'miss', ...flight, feather: Boolean(f) }); return; }
-    // He takes the first cub he reaches. The ones behind it sit down and wait to be found again
-    const [taken, ...rest] = g.line.splice(hit); for (const c of rest) g.lost.push(c); news.push({ what: 'snatch', ...flight, id: taken.id, x: taken.x, y: taken.y, dropped: rest.map((c) => c.id) });
+    // He takes one cub, and the ones behind it close the gap
+    const ids = g.line.map((c) => c.id), taken = { ...g.line[hit] }; ids.splice(hit, 1); g.line.pop(); g.line.forEach((c, i) => { c.id = ids[i]; }); news.push({ what: 'snatch', ...flight, id: taken.id, x: taken.x, y: taken.y });
   }
   spawn(); return g;
 }

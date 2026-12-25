@@ -8,8 +8,9 @@ A snake game with a fox and his cubs. Collect the lost cubs, and lead the line h
 
 Every cub you find joins the line behind the fox. Take them to the den whenever you like, but a longer line is worth far more: one cub scores 10, five score 150 and ten score 550.
 
-- After each trip home the cubs build a snowman, which is one more thing to steer round. Bring 12 at once and they have a snowball fight and knock one down.
-- The Crow King goes for long lines. His shadow shows which row or column he'll swoop along. He takes the first cub he reaches, and the ones behind it are left to be found again. If he misses, he drops a golden feather worth 50.
+- A marker over the den shows what the line is worth right now.
+- After each trip home but the first, the cubs build a snowman, which is one more thing to steer round. Bring 8 at once and they have a snowball fight and knock one down.
+- The Crow King goes for long lines. A red stripe shows where he'll swoop and fills up as he gets ready. Get every cub off it and he misses, and may drop a golden feather worth 50. If not, he takes one cub. The stripe is always one the line can get clear of in time.
 - It gets quicker as you find more cubs, and the light goes from morning to a snowy night.
 - When you're about to crash, you get a moment longer to turn away.
 

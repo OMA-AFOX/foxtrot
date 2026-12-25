@@ -18,6 +18,7 @@ export const fx = {
   tucked: () => [0, 2, 4, 5].forEach((n, i) => tone(note(n + 2), note(n + 2), 0.34, 0.1, { type: 'triangle', wait: i * 0.07 })),
   build: () => { hiss(0.16, 0.2, 700, { to: 350 }); hiss(0.14, 0.16, 900, { wait: 0.13, to: 500 }); tone(260, 390, 0.12, 0.1, { wait: 0.24 }); }, burst: () => { hiss(0.4, 0.4, 900, { to: 240 }); tone(190, 70, 0.25, 0.25); },
   shadow: () => { caw(0, 0.13); caw(0.28, 0.1); }, swoop: () => hiss(0.55, 0.32, 500, { to: 2400, q: 1.3 }), snatch: () => { caw(0.05, 0.16); tone(900, 1500, 0.12, 0.1, { wait: 0.06 }); tone(1500, 500, 0.3, 0.08, { wait: 0.18 }); }, missed: () => caw(0.15, 0.07),
+  safe: () => [4, 7].forEach((n, i) => tone(note(n), note(n), 0.18, 0.1, { type: 'triangle', wait: i * 0.08 })),
   feather: () => [6, 8, 10, 11].forEach((n, i) => tone(note(n), note(n), 0.24, 0.08, { wait: i * 0.05 })), skid: () => hiss(0.13, 0.13, 2600, { to: 1500 }), bump: () => { tone(170, 60, 0.3, 0.4); hiss(0.3, 0.35, 600, { to: 220 }); [4, 2, 0].forEach((n, i) => tone(note(n) / 2, note(n) / 2.03, 0.3, 0.12, { type: 'triangle', wait: 0.3 + i * 0.17 })); tune?.(0.35, 900, 0.1); },
 };
 export const lively = () => tune?.(1, 18000, 0.3);

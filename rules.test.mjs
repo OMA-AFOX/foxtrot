@@ -24,4 +24,7 @@ test('every free square can always be reached, whatever the cubs build', () => {
     const solid = new Set(g.men.map((m) => m.y * W + m.x)), seen = new Set([DOOR]), q = [DOOR]; while (q.length) { const c = q.pop(), x = c % W, y = Math.floor(c / W); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (y + b) * W + x + a; if (x + a < 0 || y + b < 0 || x + a >= W || y + b >= H || solid.has(k) || seen.has(k)) continue; seen.add(k); q.push(k); } } assert.equal(seen.size, W * H - solid.size);
   }
 });
+test('the whole line can always get clear of the crow by keeping off his stripe', () => {
+  for (let seed = 1; seed < 80; seed++) { const r = run(okay, 14, seed), g = makeGame(seed); let i = 0, c = null, off = true, steps = 0; while (!g.over && g.step < 5999) { const news = g.go(r.turns[i]?.[0] === g.step ? r.turns[i++][1] : g.way); for (const n of news) { if (n.what === 'shadow') { c = n; off = true; steps = 0; } if (n.what === 'snatch') assert.ok(!off, `seed ${seed}`); if (n.what === 'home') c = null; } if (c) { steps++; if ((c.row ? g.fox.y : g.fox.x) === c.lane) off = false; } } }
+});
 test('longer lines are worth more each, and the crow gives fair warning', () => { assert.deepEqual([1, 2, 3, 4].map(worth), [10, 30, 60, 100]); assert.ok(worth(12) > 12 * worth(1) * 6); assert.ok((WARN * pace(500)) / 1000 > 0.8); assert.ok(SNOWBALL > 6); });

@@ -13,7 +13,7 @@ export function run(k, bring, seed = Math.floor(Math.random() * 2 ** 32)) {
   const g = makeGame(seed), n = { snatch: 0, miss: 0 }; let ms = 0, want = 2, late = 0, turns = [], cause = '', biggest = 0;
   while (!g.over && g.step < 6000) {
     const p = pace(g.found); let goal = g.line.length >= bring ? (x, y) => x === DOOR && y === -1 : (x, y) => g.lost.some((c) => c.x === x && c.y === y) || (g.feather?.x === x && g.feather.y === y);
-    let r = plan(g, goal); if (r.way === null) r = plan(g, (x, y) => x === DOOR && y === -1);
+    const c = g.crow && Math.random() < k.dodge ? g.crow : null; let r = plan(g, goal, c && ((x, y) => (c.row ? y : x) === c.lane)); if (r.way === null) r = plan(g, (x, y) => x === DOOR && y === -1);
     let way = r.way; if (way === null) { let top = -1; for (let w = 0; w < 4; w++) if (g.canTurn(w) && !g.blocked(w)) { const t = { ...g, fox: { x: g.fox.x + WAYS[w][0], y: g.fox.y + WAYS[w][1] }, canTurn: () => true, joining: null }; const room = plan(t, () => false).room; if (room > top) { top = room; way = w; } } }
     // Turning late: the odds go up as the game gets quicker than they can think. The game gives you one extra beat before a crash.
     const slip = Math.random() < k.slip * (1 + Math.max(0, k.react - p) / 25) + Math.max(0, k.react - p) / 25 * 0.004; if (slip) way = null;
