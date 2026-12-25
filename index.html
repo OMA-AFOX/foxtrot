@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Foxtrot</title>
+    <meta name="description" content="Lead a line of lost fox cubs home through the snow. The longer the line, the more they’re worth." />
+    <meta name="theme-color" content="#bfe3ff" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="stage" tabindex="0" aria-label="A snowy clearing seen from above. Turn the fox with the arrow keys or by swiping."></canvas>
+    <a class="home" href="../">← Experiments</a>
+    <button class="sound" id="sound" type="button">Sound on</button>
+    <div class="hud"><b id="score">0</b><span id="line"></span></div>
+    <p class="tip" id="tip" aria-live="polite"></p>
+    <section class="panel" id="panel">
+      <h1 id="title">Foxtrot</h1>
+      <p id="text">The cubs are lost in the snow. Trot round and collect them, and lead the line back to the den. Don’t run into anything, or each other.</p>
+      <button id="go" type="button">Off we trot</button>
+      <small id="best"></small>
+    </section>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

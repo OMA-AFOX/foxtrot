@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Foxtrot thumbnail, 1200 × 800</title>
+<style>body{margin:0;overflow:hidden;width:1200px;height:800px}canvas{position:absolute;inset:0;width:1200px;height:800px}</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { makeScene } from '../scene.js'; import { Vector3 } from '../vendor/three.js';
+const w = makeScene(document.getElementById('c')); w.resize(1200, 800); w.title(true);
+// A line snaking towards us, with the den behind and the crow coming in
+const path = [[8,10],[7,10],[6,10],[5,10],[4,10],[4,9],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[9,7],[9,6],[8,6],[7,6]], g = { fox: { x: path[0][0], y: path[0][1] }, line: path.slice(1).map(([x, y], i) => ({ x, y, id: i })), joining: null, lost: [{ x: 11, y: 9, id: 37 }], men: [{ x: 3, y: 6 }, { x: 10, y: 4 }], feather: null, home: 0 };
+const behind = { ...g, fox: { x: 7, y: 10 }, line: [...path.slice(2), [6, 6]].map(([x, y], i) => ({ x, y, id: i })) }; w.sync(behind, true); for (let i = 0; i < 90; i++) w.draw(1 / 60, 1, 5, false); w.sync(g); w.warn({ row: true, lane: 3, back: false, left: 9 });
+w.view.menu = { pos: new Vector3(0.7, 8.8, 13.6), look: new Vector3(-0.15, 0, -0.7) }; w.view.set = false; for (let i = 0; i < 40; i++) w.draw(1 / 60, Math.min(1, i / 26), 5, i === 39); document.title = 'ready';
+</script>
